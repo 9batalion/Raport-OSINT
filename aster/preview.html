@@ -2,7 +2,7 @@
 <html lang="pl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vF8To0P9iW2pP0WuwxRS6PMN5W2z7cYG8+YrK7auvVE='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EgOWClF/OTAVNXTRd9/jSvBZIQfoEagt4S3DNmpbx8M='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>ASTER • Podgląd linku</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#163441;background:#f2f6f7;font:16px/1.5 system-ui,sans-serif}
@@ -14,18 +14,28 @@ input{width:100%;margin:6px 0}button{cursor:pointer;font-weight:600}button:disab
 .bar{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}#host{overflow-wrap:anywhere;font-weight:bold;color:#086958}
 p,details{font-size:14px;margin:10px 0}summary{cursor:pointer}#status{background:#fff3dc;color:#70420a;padding:12px;border-radius:8px}#status:empty{display:none}
 article{padding:18px;background:white;overflow-wrap:anywhere;border-radius:12px}article li{margin:5px 0}article h2{color:#086958}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:white;padding:16px;border-radius:10px}
-section{margin-bottom:12px;overflow-wrap:anywhere}#fragment{white-space:pre-wrap;max-height:230px;overflow:auto}#find{flex:1 1 245px;min-width:0}summary{font-weight:600;color:#076959}</style></head>
+section{margin-bottom:12px;overflow-wrap:anywhere}#fragment{white-space:pre-wrap;max-height:230px;overflow:auto}#find{flex:1 1 245px;min-width:0}summary{font-weight:600;color:#076959}#destination{overflow-wrap:anywhere;white-space:pre-wrap;background:#f2f6f7;padding:12px;border-radius:8px;direction:ltr;unicode-bidi:isolate}#remote{color:#87450d;border-color:#deb78f}textarea{width:100%;border:1px solid #c5d3d5;border-radius:9px;padding:10px;font:inherit}section{margin-bottom:10px}</style></head>
 <body><header><b>✳ ASTER</b><button id="end">Zakończ podgląd</button></header>
 <main><section><h1>Podgląd linku</h1>
 <label for="address">Adres HTTPS do sprawdzenia</label>
 <input id="address" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://example.org/" maxlength="4096">
 <div id="host"></div>
 <p id="info"></p>
-<div class="bar"><button id="frame" class="primary">Czytelny podgląd</button><button id="text">Tylko tekst</button></div>
-<p>Po wybraniu trybu przeglądarka spróbuje pobrać treść, a serwis może otrzymać żądanie i zobaczyć Twój adres IP. Używaj publicznych linków bez tokenów. To nie jest maszyna wirtualna.</p>
-<details><summary>Granice ochrony</summary><p>Oba tryby korzystają z jednego odczytu HTTPS bez ciasteczek, nagłówka odsyłającego i przekierowań. ASTER przyjmuje do 2 MB tekstu lub HTML. Wyświetla wyłącznie tekst i wybrane elementy układu. Pomija skrypty, obrazy, aktywne linki i formularze. Jeśli strona wymaga logowania, JavaScript lub nie zezwala na odczyt przez CORS, podgląd może być niedostępny.</p><p>Zamknij kartę po zakończeniu. Historia przeglądarki i logi serwisów mogą zachować ślady wizyty.</p></details>
+<div class="bar"><button id="frame" class="primary">Odczyt bezpośredni</button><button id="text">Tylko tekst</button></div>
+<p>Przy odczycie bezpośrednim przeglądarka spróbuje pobrać treść, a serwis może otrzymać żądanie i zobaczyć Twój adres IP. Używaj publicznych linków bez tokenów. To nie jest maszyna wirtualna.</p>
+<details><summary>Granice ochrony</summary><p>Oba przyciski powyżej korzystają z jednego odczytu HTTPS bez ciasteczek, nagłówka odsyłającego i przekierowań. ASTER przyjmuje do 2 MB tekstu lub HTML. Wyświetla wyłącznie tekst i wybrane elementy układu. Pomija skrypty, obrazy, aktywne linki i formularze. Jeśli strona wymaga logowania, JavaScript lub nie zezwala na odczyt przez CORS, podgląd może być niedostępny.</p><p>Zamknij kartę po zakończeniu. Historia przeglądarki i logi serwisów mogą zachować ślady wizyty.</p></details>
 <noscript>Obsługa panelu wymaga JavaScript w ASTER.</noscript>
-</section><p id="status" role="status"></p><section id="localBox"><details id="fallback"><summary>Otwórz lokalną kopię HTML lub TXT</summary>
+</section><p id="status" role="status"></p><section id="readerPanel">
+<details id="remoteDetails"><summary>Odczyt zdalny · Jina Reader</summary>
+<p>W tym trybie przeglądarka kontaktuje się z r.jina.ai. Zewnętrzny serwis otrzyma Twój adres IP i poniższy link. Może zachować kopię. ASTER wyświetli tekst otrzymany od pośrednika, który może się różnić od oryginału.</p>
+<div id="destination"></div>
+<p>Tylko publiczne publikacje. Nie wysyłaj adresów ze spraw, danych osobowych, linków prywatnych ani kodów dostępu. Adresy z parametrami lub fragmentem są wykluczone.</p>
+<button id="remote" disabled>Wyślij ten adres do Jina Reader</button></details>
+</section>
+<section id="localBox"><details><summary>Wklej tekst bez wysyłania do sieci</summary>
+<p>Wklej treść skopiowaną z dostępnego materiału. ASTER nie przypisze jej adresu strony z pola powyżej.</p>
+<textarea id="paste" rows="4" spellcheck="false" autocomplete="off" aria-label="Tekst do analizy lokalnej"></textarea>
+<button id="usePaste">Analizuj lokalnie</button></details><hr><details id="fallback"><summary>Otwórz lokalną kopię HTML lub TXT</summary>
 <p>Gdy strona blokuje podgląd, możesz użyć posiadanej kopii HTML lub TXT w UTF-8 do 2 MB. Plik zostaje w przeglądarce. Adres z pola powyżej nie jest przypisywany lokalnej kopii.</p>
 <input id="localFile" type="file" accept=".htm,.html,.txt" aria-label="Lokalna kopia strony"></details></section>
 <section id="work" hidden>
@@ -49,14 +59,38 @@ function address(){
   return url
  }catch{}
 }
+function readerTarget(){
+ const u=address();
+ if(!u||u.href.length>2048||/[?#]/.test(u.href)||/(?:^|\.)jina\.ai\.?$/i.test(u.hostname))return;
+ let path;
+ try{path=decodeURIComponent(u.pathname)}catch{return}
+ if(/[?#@\\\u0000-\u001f]/.test(path)||/%[0-9a-f]{2}/i.test(path)||/(?:^|\/)(?:login|logout|signin|signout|password|reset|oauth|auth|token|invite|private|session|account)(?:\/|$)/i.test(path))return;
+ return u
+}
+function updateReader(){
+ const target=readerTarget();
+ by('readerPanel').hidden=ended||!!content;
+ by('destination').textContent=target?target.href:'Wymagany jest publiczny adres HTTPS bez parametrów, fragmentu i danych dostępowych.';
+ by('remote').disabled=ended||started||!target;
+ by('paste').disabled=by('usePaste').disabled=ended||started;
+}
+by('usePaste').onclick=()=>{
+ if(ended||started)return;
+ const text=by('paste').value;
+ if(!text.trim()||new Blob([text]).size>2000000){statusBox.textContent='Wklej niepusty tekst do 2 MB.';return}
+ started=true;formatted=false;input.value='';input.disabled=true;by('paste').value='';
+ loaded({text},'Wklejony tekst','');statusBox.textContent='Tekst wczytany lokalnie. Pochodzenie niezweryfikowane.'
+};
+
 function refresh(){
+ updateReader();
  const u=address();
  by('host').textContent=u?'Domena początkowa • '+u.hostname:input.value?'Podaj publiczny adres HTTPS bez danych logowania, niestandardowego portu lub adresu IP.':'';
  by('frame').disabled=ended||(!u&&!content);
  by('text').disabled=ended||(!u&&!content)
 }
 function finish(){
- ended=true;channel?.close();clearTimeout(ackTimer);excerpt=sourceName=sourceURL=pending='';positions=[];by('work').hidden=by('localBox').hidden=true;by('find').value=by('localFile').value='';for(const id of ['source','fragment','hits','delivery'])by(id).textContent='';content=null;controller?.abort();output.replaceChildren();input.value='';input.disabled=true;refresh();
+ ended=true;by('paste').value='';channel?.close();clearTimeout(ackTimer);excerpt=sourceName=sourceURL=pending='';positions=[];by('work').hidden=by('localBox').hidden=true;by('find').value=by('localFile').value='';for(const id of ['source','fragment','hits','delivery'])by(id).textContent='';content=null;controller?.abort();output.replaceChildren();input.value='';input.disabled=true;refresh();
  statusBox.textContent='Podgląd zakończony. Zamknij tę kartę. Nowy link otwórz z ASTER w nowej karcie.'
 }
 by('end').onclick=()=>{finish();window.close()};
@@ -99,6 +133,7 @@ function searchInside(){
 by('find').oninput=searchInside;
 for(const [id,d] of [['forward',1],['back',-1]])by(id).onclick=()=>{current=(current+d+positions.length)%positions.length;displayExcerpt()};
 function loaded(result,name,url){
+ by('frame').textContent='Układ strony';by('frame').hidden=!result.article;by('text').hidden=!result.article;by('paste').value='';by('info').textContent='Zawartość pobrana. Wyszukiwanie w tekście działa lokalnie.';
  sourceName=name;sourceURL=url;timeRead=new Date().toISOString();
  content=result;renderContent();refresh();
  by('localBox').hidden=true;by('work').hidden=!result.text;
@@ -119,7 +154,7 @@ for(const [id,ext] of [['saveText','txt'],['saveJson','json']])by(id).onclick=()
 };
 by('localFile').onchange=async e=>{
  const file=e.target.files[0];if(!file||started||ended)return;
- started=true;input.disabled=true;e.target.disabled=true;by('frame').disabled=by('text').disabled=true;
+ started=true;updateReader();input.disabled=true;e.target.disabled=true;by('frame').disabled=by('text').disabled=true;
  try{
   if(file.size>2000000||!/[.](html?|txt)$/i.test(file.name))throw Error('Wybierz HTML lub TXT do 2 MB.');
   const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());if(ended)return;
@@ -133,7 +168,7 @@ by('localFile').onchange=async e=>{
 if(window.top!==window||window.opener){finish();throw Error('Otwórz osobną kartę z ASTER.')}
 try{input.value=decodeURIComponent(parts?parts[2]:location.hash.slice(1))}catch{}
 if(location.hash)history.replaceState(null,'',location.pathname);
-by('info').textContent='Wybierz układ tekstu. ASTER spróbuje pobrać stronę dopiero po kliknięciu. Zmiana układu nie ponawia żądania.';
+by('info').textContent='Wybierz odczyt bezpośredni poniżej lub rozwiń odczyt zdalny, aby skorzystać z pośrednika. Samo wpisanie adresu nie wysyła zapytania.';
 input.oninput=()=>{statusBox.textContent='';refresh()};refresh();
 
 const allowed=new Set('h1 h2 h3 h4 h5 h6 p br li ul ol pre blockquote strong b em i code hr dd dt dl'.split(' '));
@@ -185,19 +220,27 @@ async function readText(response){
 }
 by('frame').onclick=()=>openView(true);
 by('text').onclick=()=>openView(false);
-async function openView(mode){
- const u=address();if(ended||(!u&&!content))return;
+by('remote').onclick=()=>openView(false,true);
+async function openView(mode,remote=false){
+ const u=remote?readerTarget():address();if(remote&&(!u||started))return;if(ended||(!u&&!content))return;
  formatted=mode;
  if(started){renderContent();return}
- started=true;input.disabled=true;by('localFile').disabled=true;by('frame').disabled=by('text').disabled=true;
- statusBox.textContent='Pobieranie tekstu…';controller=new AbortController();
- const timer=setTimeout(()=>controller.abort(),15000);
+ started=true;updateReader();input.disabled=true;by('localFile').disabled=true;by('frame').disabled=by('text').disabled=true;
+ statusBox.textContent=remote?'Oczekiwanie na Jina Reader…':'Pobieranie tekstu…';controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),remote?30000:15000);
  try{
-  const response=await fetch(u.href,{credentials:'omit',mode:'cors',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',signal:controller.signal});
+  const response=await fetch(remote?'https://r.jina.ai/'+u.href:u.href,{credentials:'omit',mode:'cors',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',signal:controller.signal});
+  if(remote){
+   if(response.status===429)throw Error('Limit usługi Jina Reader. Spróbuj później.');
+   if(!response.ok)throw Error('Jina Reader • HTTP '+response.status+'. Odczyt niedostępny.');
+   if(!/^text\/plain(?:;|$)/i.test(response.headers.get('content-type')||''))throw Error('Pośrednik nie zwrócił zwykłego tekstu.');
+  }
   const result=await readText(response);if(ended)return;
-  if(!result.text.trim())throw Error('Brak czytelnej treści. Możesz wskazać kopię lokalną.');loaded(result,u.hostname,u.href);
+  if(!result.text.trim())throw Error('Brak czytelnej treści. Możesz wskazać kopię lokalną.');if(remote&&/^Warning: Target URL returned error/im.test(result.text.slice(0,2000)))throw Error('Pośrednik zgłosił błąd strony docelowej.');
+  loaded(result,remote?'Jina Reader • '+u.hostname:u.hostname,u.href);
+  if(remote){statusBox.textContent='Wersja tekstowa od Jina Reader. Data UTC wskazuje moment odbioru, a nie publikacji. Zweryfikuj treść w oryginale.';return}
   statusBox.textContent=result.text?'Treść zewnętrzna bez aktywnych elementów. Tekst generowany przez skrypty może być pominięty.':'Nie znaleziono tekstu w odpowiedzi.'
- }catch(e){if(!ended){by('localFile').disabled=false;by('fallback').open=true;started=false;input.disabled=false;refresh()}if(!ended)statusBox.textContent=controller.signal.aborted?'Upłynął czas oczekiwania.':e instanceof TypeError?'Nie udało się odczytać tekstu. Możliwa blokada CORS, przekierowanie lub błąd sieci.':e.message}
+ }catch(e){if(!ended){by('localFile').disabled=false;by('fallback').open=true;by('remoteDetails').open=!!readerTarget();started=false;input.disabled=false;refresh()}if(!ended)statusBox.textContent=controller.signal.aborted?'Upłynął czas oczekiwania.':e instanceof TypeError&&remote?'Błąd połączenia z Jina Reader. Możesz wkleić tekst lokalnie.':e instanceof TypeError?'Nie udało się odczytać tekstu. Możliwa blokada CORS, przekierowanie lub błąd sieci.':e.message}
  finally{clearTimeout(timer)}
 };
 </script></body></html>
