@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8ynpSSjRIzN12mSF0gEbAJE3d9Bzbeo6Bhui+RPz5Cw='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>ASTER • Podgląd linku</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163441;background:#f2f6f7;font:16px/1.5 system-ui,sans-serif}
+header{background:#102d38;color:white;padding:15px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+b{letter-spacing:3px}main{max-width:1180px;margin:auto;padding:16px 4%}section{padding:18px;border:1px solid #d5e0e1;border-radius:14px;background:white}
+h1{font-size:clamp(22px,4vw,30px);margin:0 0 12px}input,button{padding:11px 14px;font:inherit;border:1px solid #c5d3d5;border-radius:9px;color:inherit;background:white}
+input{width:100%;margin:6px 0}button{cursor:pointer;font-weight:600}button:disabled{opacity:.55;cursor:default}
+.primary{color:white;background:#067566;border-color:#067566}header button{background:#254952;color:white;border:0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}#host{overflow-wrap:anywhere;font-weight:bold;color:#086958}
+p,details{font-size:14px;margin:10px 0}summary{cursor:pointer}#status{background:#fff3dc;color:#70420a;padding:12px;border-radius:8px}#status:empty{display:none}
+article{padding:18px;background:white;overflow-wrap:anywhere;border-radius:12px}article li{margin:5px 0}article h2{color:#086958}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:white;padding:16px;border-radius:10px}
+</style></head>
+<body><header><b>✳ ASTER</b><button id="end">Zakończ podgląd</button></header>
+<main><section><h1>Podgląd linku</h1>
+<label for="address">Adres HTTPS do sprawdzenia</label>
+<input id="address" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://example.org/" maxlength="4096">
+<div id="host"></div>
+<p id="info"></p>
+<div class="bar"><button id="frame" class="primary">Czytelny podgląd</button><button id="text">Tylko tekst</button></div>
+<p>Po wybraniu trybu przeglądarka spróbuje pobrać treść, a serwis może otrzymać żądanie i zobaczyć Twój adres IP. Używaj publicznych linków bez tokenów. To nie jest maszyna wirtualna.</p>
+<details><summary>Granice ochrony</summary><p>Oba tryby korzystają z jednego odczytu HTTPS bez ciasteczek, nagłówka odsyłającego i przekierowań. ASTER przyjmuje do 2 MB tekstu lub HTML. Wyświetla wyłącznie tekst i wybrane elementy układu. Pomija skrypty, obrazy, aktywne linki i formularze. Jeśli strona wymaga logowania, JavaScript lub nie zezwala na odczyt przez CORS, podgląd może być niedostępny.</p><p>Zamknij kartę po zakończeniu. Historia przeglądarki i logi serwisów mogą zachować ślady wizyty.</p></details>
+<noscript>Obsługa panelu wymaga JavaScript w ASTER.</noscript>
+</section><p id="status" role="status"></p><div id="output"></div></main>
+<script>
+'use strict';
+const by=id=>document.getElementById(id);
+const input=by('address'),statusBox=by('status'),output=by('output');
+let controller,content,formatted=true,started=false,ended=false;
+function address(){
+ const raw=input.value.trim();
+ if(raw.length>4096||!/^https:\/\//i.test(raw)||/[\s\\]/.test(raw))return;
+ try{
+  const url=new URL(raw),h=url.hostname.replace(/\.$/,'');
+  if(url.username||url.password||url.port||!h.includes('.')||/^[\d.]+$/.test(h)||h.includes(':')||/\.(localhost|local|internal|lan|home|invalid|onion)$/.test(h)||!h.split('.').every(x=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(x))||h===location.hostname)return;
+  return url
+ }catch{}
+}
+function refresh(){
+ const u=address();
+ by('host').textContent=u?'Domena początkowa • '+u.hostname:input.value?'Podaj publiczny adres HTTPS bez danych logowania, niestandardowego portu lub adresu IP.':'';
+ by('frame').disabled=ended||!u;
+ by('text').disabled=ended||!u
+}
+function finish(){
+ ended=true;content=null;controller?.abort();output.replaceChildren();input.value='';input.disabled=true;refresh();
+ statusBox.textContent='Podgląd zakończony. Zamknij tę kartę. Nowy link otwórz z ASTER w nowej karcie.'
+}
+by('end').onclick=()=>{finish();window.close()};
+window.addEventListener('pagehide',finish);
+if(window.top!==window||window.opener){finish();throw Error('Otwórz osobną kartę z ASTER.')}
+try{input.value=decodeURIComponent(location.hash.slice(1))}catch{}
+if(location.hash)history.replaceState(null,'',location.pathname);
+by('info').textContent='Wybierz układ tekstu. ASTER spróbuje pobrać stronę dopiero po kliknięciu. Zmiana układu nie ponawia żądania.';
+input.oninput=()=>{statusBox.textContent='';refresh()};refresh();
+
+const allowed=new Set('h1 h2 h3 h4 h5 h6 p br li ul ol pre blockquote strong b em i code hr dd dt dl'.split(' '));
+function renderContent(){
+ output.replaceChildren();
+ if(!content)return;
+ if(formatted&&content.article)output.append(content.article);
+ else{const pre=document.createElement('pre');pre.textContent=content.text;output.append(pre)}
+ by('frame').className=formatted?'primary':'';
+ by('text').className=formatted?'':'primary';
+}
+function parsePage(html){
+ const template=document.createElement('template');template.innerHTML=html;
+ const article=document.createElement('article');
+ let count=0;
+ function walk(source,dest,depth){
+  if(depth>100||++count>50000)throw Error('Zbyt złożony układ strony.');
+  for(const n of source.childNodes){
+   if(n.nodeType===3){dest.append(document.createTextNode(n.data));continue}
+   if(n.nodeType!==1||n.namespaceURI!=='http://www.w3.org/1999/xhtml')continue;
+   const tag=n.localName;
+   if(['script','style','noscript','iframe','object','embed','template','form','head','title','link','meta','base','button','select','textarea','audio','video'].includes(tag)||n.hidden)continue;
+   const entry=allowed.has(tag)?document.createElement(tag):dest;
+   if(entry!==dest)dest.append(entry);
+   walk(n,entry,depth+1);
+   if(['p','br','li','h1','h2','h3','h4','h5','h6','div','tr','article','section','pre','blockquote'].includes(tag))dest.append('\n');
+   if(['td','th'].includes(tag))dest.append(' ')
+  }
+ }
+ walk(template.content,article,0);
+ return {article,text:article.textContent.split('\n').map(s=>s.trim()).filter(Boolean).join('\n')}
+}
+async function readText(response){
+ if(!response.ok)throw Error('HTTP '+response.status);
+ const type=(response.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
+ if(!['text/plain','text/html','application/xhtml+xml'].includes(type))throw Error('Obsługiwane są tylko strony HTML i zwykły tekst.');
+ if(!response.body)throw Error('Brak treści.');
+ const reader=response.body.getReader(),decoder=new TextDecoder();
+ let size=0,text='';
+ try{
+  while(true){
+   const {value,done}=await reader.read();if(done)break;
+   size+=value.byteLength;if(size>2000000)throw Error('Treść przekracza 2 MB.');
+   text+=decoder.decode(value,{stream:true})
+  }
+  text+=decoder.decode()
+ }finally{reader.cancel().catch(()=>{});reader.releaseLock()}
+ return type==='text/plain'?{text}:parsePage(text)
+}
+by('frame').onclick=()=>openView(true);
+by('text').onclick=()=>openView(false);
+async function openView(mode){
+ const u=address();if(!u||ended)return;
+ formatted=mode;
+ if(started){renderContent();return}
+ started=true;input.disabled=true;by('frame').disabled=by('text').disabled=true;
+ statusBox.textContent='Pobieranie tekstu…';controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),15000);
+ try{
+  const response=await fetch(u.href,{credentials:'omit',mode:'cors',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',signal:controller.signal});
+  const result=await readText(response);if(ended)return;
+  content=result;renderContent();refresh();
+  statusBox.textContent=result.text?'Treść zewnętrzna bez aktywnych elementów. Tekst generowany przez skrypty może być pominięty.':'Nie znaleziono tekstu w odpowiedzi.'
+ }catch(e){if(!ended){started=false;input.disabled=false;refresh()}if(!ended)statusBox.textContent=controller.signal.aborted?'Upłynął czas oczekiwania.':e instanceof TypeError?'Nie udało się odczytać tekstu. Możliwa blokada CORS, przekierowanie lub błąd sieci.':e.message}
+ finally{clearTimeout(timer)}
+};
+</script></body></html>
