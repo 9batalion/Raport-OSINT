@@ -19,6 +19,8 @@ with sync_playwright() as pw:
         h = r.request.all_headers()
         seen.append((url, h.get('cookie'), h.get('referer')))
         hdr = {'Access-Control-Allow-Origin': '*', 'Set-Cookie': 'session=other; Secure; SameSite=None; Path=/'}
+        if url.startswith('https://r.jina.ai/'):
+            return r.fulfill(content_type='text/plain',headers=hdr,body='Title: news example <img src="/a.png">')
         if 'no-cors' in url:
             return r.abort('failed')
         r.fulfill(content_type='text/html', headers=hdr, body='<p>Publiczny tekst</p><script>document.body.innerText="BAD";window.open("/popup")</script><form><input value="test"></form>')
@@ -38,6 +40,30 @@ with sync_playwright() as pw:
         return t
     import zipfile, json
     from playwright.sync_api import expect
+    t = new()
+    t.click('#remoteDetails summary')
+    for addr in [target+'?token=abc',target+'#secret',target+'auth/code',target+'%3Fkey', 'https://localhost/', 'https://user:test@demo.example.org/']:
+        t.fill('#address',addr)
+        assert t.is_disabled('#remote')
+    t.fill('#address',target+'article')
+    assert not seen
+    t.click('#remote')
+    expect(t.locator('#source')).to_contain_text('Jina Reader')
+    assert seen==[('https://r.jina.ai/'+target+'article', None, None)]
+    assert not t.locator('#output img').count()
+    with t.expect_download() as dl:
+        t.click('#saveJson')
+    data=json.loads(dl.value.path().read_bytes())
+    assert data['url']==target+'article' and 'Jina Reader' in data['source']
+    t.close()
+    seen.clear()
+    t = new()
+    t.click('#localBox details:first-child summary')
+    t.fill('#paste','Zażółć <img src="https://example.org/a.png">')
+    t.click('#usePaste')
+    assert not seen and not t.locator('#output img').count()
+    assert 'Zażółć' in t.inner_text('#output') and t.input_value('#address')==''
+    t.close()
     t = new()
     t.fill('#address', target + 'no-cors')
     t.click('#text')
